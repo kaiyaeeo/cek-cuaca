@@ -44,12 +44,14 @@ if ($exportArg !== '') {
     }
     if ($exportArg === 'both') {
         $ranges = ['7d', '30d'];
+    } elseif ($exportArg === 'past_both') {
+        $ranges = ['past_7d', 'past_30d'];
     } else {
         $ranges = array_filter(array_map('trim', explode(',', $exportArg)));
     }
     $exportScope = $adm4 !== null ? 'desa' : ($adm3 !== null ? 'kecamatan' : 'kabupaten');
     foreach ($ranges as $r) {
-        if (!in_array($r, ['3d', '7d', '30d'], true)) {
+        if (!in_array($r, ['3d', '7d', '30d', 'past_3d', 'past_7d', 'past_30d'], true)) {
             continue;
         }
         $payload = build_export_payload($format, [

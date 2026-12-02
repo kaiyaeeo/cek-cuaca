@@ -209,7 +209,11 @@
       previewBody.innerHTML = "";
       if (!json.rows || json.rows.length === 0) {
         previewState.className = "status-box status-warn";
-        previewState.textContent = "Belum ada data arsip pada rentang " + json.range.label + " untuk wilayah ini. Klik Simpan Semua Desa di Kec. Ini atau buka desa tersebut terlebih dahulu.";
+        if (json.range && json.range.past_only) {
+          previewState.textContent = "Belum ada arsip untuk rentang " + json.range.label + " (data sampai kemarin). Data hari-hari sebelumnya akan otomatis masuk setelah sistem berjalan melewati hari berikutnya.";
+        } else {
+          previewState.textContent = "Belum ada data arsip pada rentang " + json.range.label + " untuk wilayah ini. Klik Simpan Semua Desa di Kec. Ini atau buka desa tersebut terlebih dahulu.";
+        }
         previewTableWrap.classList.add("hidden");
         return;
       }
@@ -276,10 +280,19 @@
     const nextAt = cfg.lastRunAt + cfg.hours * 3600 * 1000;
     const remaining = nextAt - Date.now();
     const scopeText = cfg.scope === "desa" ? "desa " + (cfg.adm4 || "-") : cfg.scope;
+    const rangeLabels = {
+      past_3d: "3 hari sebelumnya",
+      past_7d: "7 hari sebelumnya",
+      past_30d: "30 hari sebelumnya",
+      "7d": "7 hari gabungan",
+      "30d": "30 hari gabungan",
+      "3d": "3 hari ke depan"
+    };
+    const rangeText = rangeLabels[cfg.range] || "7 hari";
     if (remaining <= 0) {
-      autoStatusEl.textContent = "Jadwal aktif (" + scopeText + ", setiap " + cfg.hours + " jam). Waktunya ekspor berkala sekarang.";
+      autoStatusEl.textContent = "Jadwal aktif (" + scopeText + ", " + rangeText + ", setiap " + cfg.hours + " jam). Waktunya ekspor berkala sekarang.";
     } else {
-      autoStatusEl.textContent = "Jadwal aktif: ekspor " + (cfg.range === "30d" ? "30 hari" : "7 hari") + " (" + cfg.format.toUpperCase() + ", " + scopeText + ") setiap " + cfg.hours + " jam. Berikutnya dalam ~" + formatHours(remaining) + ".";
+      autoStatusEl.textContent = "Jadwal aktif: ekspor " + rangeText + " (" + cfg.format.toUpperCase() + ", " + scopeText + ") setiap " + cfg.hours + " jam. Berikutnya dalam ~" + formatHours(remaining) + ".";
     }
   }
 

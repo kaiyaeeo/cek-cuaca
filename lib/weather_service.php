@@ -552,20 +552,47 @@ function get_archive_summary(?PDO $pdo = null, ?string $adm4 = null): array
 function resolve_date_range(string $range, ?string $customStart = null, ?string $customEnd = null): array
 {
     $today = date('Y-m-d');
+    $yesterday = date('Y-m-d', strtotime('-1 day'));
     $futureLimit = date('Y-m-d', strtotime('+3 days'));
 
+    if ($range === 'past_3d') {
+        return [
+            'start_date' => date('Y-m-d', strtotime('-3 days')),
+            'end_date' => $yesterday,
+            'label' => '3 Hari Sebelumnya (H-3 s/d Kemarin)',
+            'past_only' => true,
+        ];
+    }
+    if ($range === 'past_7d') {
+        return [
+            'start_date' => date('Y-m-d', strtotime('-7 days')),
+            'end_date' => $yesterday,
+            'label' => '7 Hari Sebelumnya (H-7 s/d Kemarin)',
+            'past_only' => true,
+        ];
+    }
+    if ($range === 'past_30d') {
+        return [
+            'start_date' => date('Y-m-d', strtotime('-30 days')),
+            'end_date' => $yesterday,
+            'label' => '30 Hari Sebelumnya (H-30 s/d Kemarin)',
+            'past_only' => true,
+        ];
+    }
     if ($range === '3d') {
         return [
             'start_date' => $today,
             'end_date' => $futureLimit,
             'label' => '3 Hari Prakiraan BMKG',
+            'past_only' => false,
         ];
     }
     if ($range === '30d') {
         return [
             'start_date' => date('Y-m-d', strtotime('-27 days')),
             'end_date' => $futureLimit,
-            'label' => 'Rentang 30 Hari (Bulanan)',
+            'label' => 'Rentang 30 Hari (Gabungan Arsip & Prakiraan)',
+            'past_only' => false,
         ];
     }
     if ($range === 'custom' && $customStart && $customEnd && preg_match('/^\d{4}-\d{2}-\d{2}$/', $customStart) && preg_match('/^\d{4}-\d{2}-\d{2}$/', $customEnd)) {
@@ -576,14 +603,16 @@ function resolve_date_range(string $range, ?string $customStart = null, ?string 
             'start_date' => $customStart,
             'end_date' => $customEnd,
             'label' => "Kustom ({$customStart} s/d {$customEnd})",
+            'past_only' => $customEnd < $today,
         ];
     }
 
-    // Default: 7d (seminggu)
+    // Default: 7d (seminggu gabungan)
     return [
         'start_date' => date('Y-m-d', strtotime('-4 days')),
         'end_date' => $futureLimit,
-        'label' => 'Rentang 7 Hari (Mingguan)',
+        'label' => 'Rentang 7 Hari (Gabungan Arsip & Prakiraan)',
+        'past_only' => false,
     ];
 }
 

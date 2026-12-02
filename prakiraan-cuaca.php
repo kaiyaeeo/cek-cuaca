@@ -468,11 +468,19 @@ header('Content-Type: text/html; charset=utf-8');
                             <div class="field field-full">
                                 <label for="export-range">Rentang Waktu Data</label>
                                 <select id="export-range" name="range">
-                                    <option value="7d" selected>Seminggu Terakhir (7 Hari)</option>
-                                    <option value="30d">Sebulan Terakhir (30 Hari)</option>
-                                    <option value="3d">3 Hari Prakiraan BMKG Terbaru</option>
-                                    <option value="custom">Pilih Tanggal Kustom</option>
+                                    <optgroup label="Data Hari Sebelumnya (Sudah Lewat, Tanpa Prakiraan ke Depan)">
+                                        <option value="past_3d">3 Hari Sebelumnya (H-3 s/d Kemarin)</option>
+                                        <option value="past_7d">7 Hari Sebelumnya (H-7 s/d Kemarin)</option>
+                                        <option value="past_30d">30 Hari Sebelumnya (H-30 s/d Kemarin)</option>
+                                    </optgroup>
+                                    <optgroup label="Gabungan Arsip &amp; Prakiraan BMKG">
+                                        <option value="7d" selected>7 Hari (4 Hari Lalu s/d +3 Hari)</option>
+                                        <option value="30d">30 Hari (27 Hari Lalu s/d +3 Hari)</option>
+                                        <option value="3d">3 Hari Prakiraan BMKG ke Depan</option>
+                                        <option value="custom">Pilih Tanggal Kustom</option>
+                                    </optgroup>
                                 </select>
+                                <p class="help-text">Pilihan <strong>Hari Sebelumnya</strong> hanya mengekspor catatan waktu yang sudah terlewati (sampai kemarin 23:59 WIB) dari arsip BMKG tersimpan.</p>
                             </div>
 
                             <div id="custom-date-wrap" class="field field-full hidden">
